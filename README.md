@@ -1,67 +1,118 @@
-# vark-personalidad
-Plataforma web académica para la aplicación, evaluación y análisis de los instrumentos VARK y de personalidad basados en Jung y Myers-Briggs.
+# Brújula — VARK y Personalidad
 
-## Roles de acceso
+Plataforma web académica para la aplicación, evaluación y análisis de cuestionarios de preferencias de aprendizaje y perfiles de personalidad.
 
-En Administración → Roles de acceso, selecciona una plantilla y revisa sus permisos antes de guardar. Opcionalmente puedes asignar el rol a un usuario existente; esto no elimina sus otros roles ni permisos. Al editar un rol, sus permisos se conservan salvo que elijas otra plantilla y guardes. La lista de roles permite ver sus usuarios.
+**Python · Django · PostgreSQL · JavaScript**
 
-Los permisos del rol no son necesariamente todos los permisos de una cuenta: puede tener otros roles o permisos directos. El acceso al panel se configura por separado en la cuenta.
+## Descripción
 
-Al crear o editar usuarios desde Administración, el nombre de usuario admite espacios además de letras, números y los caracteres `@`, `.`, `+`, `-` y `_`. Para iniciar sesión, escribe el mismo nombre.
+Brújula es un proyecto académico colaborativo desarrollado para centralizar la gestión de estudiantes, cuestionarios, evaluaciones y resultados mediante una plataforma web y un panel administrativo personalizado.
 
-En la ficha de edición del usuario se pueden seleccionar sus roles y configurar el acceso al panel sin salir del formulario. Los permisos directos y la opción de superusuario están en «Permisos avanzados»; los permisos directos se suman a los de sus roles.
+## Funcionalidades
 
-Al agregar un usuario se pueden registrar sus datos personales y elegir roles existentes. Quienes pueden consultar roles pueden revisar sus permisos desde el formulario antes de asignarlos. El usuario hereda los permisos de esos roles; el acceso al panel debe activarse por separado. La fecha de creación se registra automáticamente.
+- Gestión de estudiantes y grupos escolares.
+- Administración de usuarios, roles y permisos.
+- Gestión de cuestionarios, preguntas y opciones.
+- Aplicación de evaluaciones VARK y personalidad.
+- Cálculo y almacenamiento de resultados.
+- Tablero de estadísticas individuales y grupales.
+- Generación de reportes PDF.
+- Constructor visual de cuestionarios en modo de demostración.
+- API HTTP para la integración de funcionalidades.
 
-## Tablero de resultados
+## Tecnologías
 
-El tablero general está en Administración y se muestra a quienes pueden consultar o modificar resultados. La API de consulta mantiene sus permisos actuales y sigue siendo pública; mover el tablero no restringe el acceso directo a los datos.
+| Área | Tecnología |
+| --- | --- |
+| Backend | Python, Django 5.2 |
+| Frontend | HTML, CSS, JavaScript |
+| Base de datos | PostgreSQL |
+| Persistencia | Django ORM y migraciones |
+| Reportes | ReportLab |
+| Pruebas | Django TestCase y SimpleTestCase |
+| Control de versiones | Git y GitHub |
 
-## Constructor visual de cuestionarios
+## Arquitectura
 
-En Administración → Cuestionarios → Agregar se puede preparar un borrador con preguntas y opciones en una sola pantalla. Los ejemplos son ficticios y no representan instrumentos validados. El constructor funciona solo en el navegador: permite previsualizar el borrador, pero **no lo guarda en la base de datos**.
+El sistema utiliza una arquitectura web de tres capas y un monolito modular en Django.
 
-Un archivo JSON compatible tiene esta estructura; el orden de los arreglos indica el orden de preguntas y opciones:
-
-```json
-{
-  "titulo": "Ejemplo",
-  "tipo": "VARK",
-  "descripcion": "",
-  "instrucciones": "",
-  "preguntas": [
-    {
-      "texto": "Pregunta de ejemplo",
-      "opciones": [
-        {"texto": "Primera opción", "dimension": "V"},
-        {"texto": "Segunda opción", "dimension": "A"}
-      ]
-    }
-  ]
-}
+```mermaid
+flowchart TD
+    A[Presentación - Web y administración] --> B[Aplicación - Django y API]
+    B --> C[Persistencia - PostgreSQL]
 ```
 
-Para integrarlo después se necesita un backend que valide y guarde el cuestionario, sus preguntas y sus opciones en una sola operación, verificando los permisos del administrador. Actualmente no existe un endpoint para importar este borrador.
+La aplicación separa las responsabilidades de cuestionarios, estudiantes, evaluaciones, puntuaciones, resultados, administración y API.
 
-## Evaluación de prueba
+## Mis contribuciones
 
-En Administración → Evaluaciones se puede responder un ejemplo ficticio o cargar un archivo JSON compatible. La simulación identifica las preferencias más frecuentes al completar el cuestionario; en personalidad señala los empates y las dimensiones sin información. El perfil es orientativo, no está basado en un instrumento validado y no se guarda. Para registrar una evaluación se usa la sección Instrumentos del sitio y un cuestionario configurado en la base de datos. Para una aplicación real se necesitan instrumentos y criterios de interpretación validados.
+Como integrante del equipo de desarrollo, participé en:
 
-En la evaluación registrada de personalidad, cada pregunta debe tener dos opciones de dimensiones opuestas (E/I, S/N, T/F o J/P). Se distribuyen 10 puntos entre ambas, sin reparto 5/5; el sistema guarda las dos puntuaciones y calcula el resultado al finalizar.
+- Integración de frontend, backend y API.
+- Implementación de reglas de negocio y validaciones.
+- Procesamiento y persistencia de resultados.
+- Integración de pruebas automatizadas.
+- Correcciones de seguridad.
+- Coordinación técnica, documentación y entrega final.
 
-Para responder, un administrador registra el grupo y el perfil del estudiante. En Instrumentos, el estudiante selecciona su perfil activo y un cuestionario, sin crear una cuenta. La evaluación iniciada queda asociada a la sesión del navegador para su envío; el personal puede responder cualquier evaluación. Si se pierde la sesión, debe iniciarse una nueva evaluación.
+## Resultados de pruebas
 
-Las solicitudes de inicio y cierre de sesión, inicio de evaluación y envío de respuestas requieren protección CSRF. Los clientes de la API deben obtener el token CSRF y enviarlo en `X-CSRFToken`. Como la selección no verifica la identidad, cualquiera puede elegir el perfil de otra persona y registrar respuestas en su nombre. Los endpoints de consulta existentes siguen siendo públicos y no restringen la lectura de resultados o datos de estudiantes. El campo de vínculo a usuario existente se conserva en la base por compatibilidad, pero no se usa en este flujo.
+El informe técnico registra **141 pruebas automatizadas aprobadas**, sin fallos ni errores en la última ejecución documentada.
 
-## Pruebas de interfaz
+Las pruebas incluyen servicios de negocio, autenticación, API, cálculos de puntuaciones, generación de reportes y panel administrativo.
 
-Las pruebas del panel comprueban las páginas renderizadas, los enlaces y los permisos visibles. No ejecutan JavaScript ni sustituyen las pruebas en un navegador.
+[Consultar informe de pruebas](docs/05_pruebas.md)
 
-Para ejecutarlas en PowerShell con una base temporal en memoria, sin modificar la base de vista previa:
+## Instalación local
 
-Primero abre la terminal en la carpeta raíz del proyecto, donde se encuentra `manage.py`. Si estás en otra carpeta, usa `Set-Location 'C:\ruta\a\vark-personalidad'`, sustituyendo esa ruta por la ubicación del proyecto en tu equipo.
+Requisitos:
+
+- Python 3.10 o superior.
+- PostgreSQL.
+- Git.
 
 ```powershell
-$env:DJANGO_SECRET_KEY='local-development-key'; $env:DB_NAME='preview'; $env:DB_USER='preview'; $env:DB_PASSWORD='preview'; $env:DB_HOST='127.0.0.1'; $env:DB_PORT='5432'
-python -c "import config.settings as s; s.DATABASES={'default': {'ENGINE':'django.db.backends.sqlite3','NAME':':memory:'}}; import os; os.environ['DJANGO_SETTINGS_MODULE']='config.settings'; from django.core.management import execute_from_command_line; execute_from_command_line(['manage.py','test','apps.dashboard','--verbosity','1'])"
+git clone https://github.com/MiikeMach/vark-personalidad.git
+cd vark-personalidad
+
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+pip install -r requirements.txt
+Copy-Item .env.example .env
 ```
+
+Configura las variables de entorno y una base de datos local antes de ejecutar:
+
+```powershell
+python manage.py migrate
+python manage.py cargar_demo
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+Acceso local: http://127.0.0.1:8000/
+
+Consulta la [guía de instalación completa](docs/06_implementacion_uso.md).
+
+## Documentación
+
+| Documento | Enlace |
+| --- | --- |
+| Análisis de requerimientos | [Consultar](docs/01_analisis_requerimientos.md) |
+| Diseño y arquitectura | [Consultar](docs/02_dise%C3%B1o_arquitectura.md) |
+| Modelo físico de base de datos | [Consultar](docs/03_modelo_fisico_bd.md) |
+| Programación | [Consultar](docs/04_programacion.md) |
+| Pruebas | [Consultar](docs/05_pruebas.md) |
+| Implementación y uso | [Consultar](docs/06_implementacion_uso.md) |
+| Guía funcional | [Consultar](docs/GUIA_FUNCIONAL.md) |
+| Referencia de la API | [Consultar](docs/anexos/A_api_referencia.md) |
+| Limitaciones conocidas | [Consultar](docs/anexos/C_limitaciones_y_trabajo_futuro.md) |
+
+## Estado del proyecto
+
+Proyecto académico finalizado en noviembre de 2026, desarrollado con fines educativos.
+
+Se conserva como evidencia de aprendizaje, desarrollo colaborativo, arquitectura de software y pruebas automatizadas.
+
+No está destinado a su utilización en producción. Presenta limitaciones conocidas de autenticación, autorización y protección de datos. Las demostraciones deben realizarse con datos ficticios y los cuestionarios de ejemplo no constituyen instrumentos psicológicos validados.
